@@ -9,7 +9,7 @@ const DB = path.join(__dirname, 'projects.json');
 const load = () => JSON.parse(fs.readFileSync(DB, 'utf8'));
 const save = (d) => fs.writeFileSync(DB, JSON.stringify(d, null, 2));
 if (!fs.existsSync(DB)) save({
-  machines: { nightmare: 'root@160.187.23.214', cdn: 'root@51.79.177.173' },
+  machines: {},
   projects: [],
 });
 
