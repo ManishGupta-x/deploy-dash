@@ -120,7 +120,7 @@
     <div><label>Name</label><input name="name" required placeholder="my-api"></div>
     <div><label>Machine</label><select name="machine" id="mach"></select></div>
   </div>
-  <label>Folder on server</label><input name="path" required placeholder="/var/www/my-api">
+  <label>Folder on server <span style="opacity:.6">(relative to home, e.g. my-api or ~/my-api, or a full path)</span></label><input name="path" required placeholder="my-api">
   <label>Restart command</label><input name="command" required placeholder="git pull && npm run build && pm2 restart my-api">
   <label>Branch <span style="opacity:.6">(optional — checked out before the command)</span></label><input name="branch" placeholder="main">
   <div class="foot"><button type="button" onclick="dlg.close()">Cancel</button><button class="pri">Save</button></div>
