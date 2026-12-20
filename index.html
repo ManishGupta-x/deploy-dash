@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Deploy Dash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,12 +85,12 @@
 <header>
   <h1><span></span>Deploy Dash</h1>
   <div class="tabs" id="tabs"></div>
-  <input id="q" placeholder="Searchâ€¦  /" oninput="render()" style="width:220px">
+  <input id="q" placeholder="Search…  /" oninput="render()" style="width:220px">
   <div class="grow"></div>
   <span id="selInfo" style="color:var(--mute);font-size:13px"></span>
-  <button class="pri" id="runSel" onclick="runSelected()" disabled>â–¶ Run selected</button>
-  <button onclick="openMachines()">ðŸ–¥ Machines</button>
-  <button onclick="openForm()">ï¼‹ Add project</button>
+  <button class="pri" id="runSel" onclick="runSelected()" disabled>▶ Run selected</button>
+  <button onclick="openMachines()">🖥 Machines</button>
+  <button onclick="openForm()">＋ Add project</button>
 </header>
 
 <dialog id="mdlg">
@@ -99,9 +99,9 @@
   <form onsubmit="addMachine(event)" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
     <div class="row">
       <div><label>Name</label><input name="name" required placeholder="nightmare"></div>
-      <div style="flex:1.4"><label>Address â€” <code>user@ip</code>, or <code>local</code> for this server</label><input name="addr" required placeholder="root@160.187.23.214"></div>
+      <div style="flex:1.4"><label>Address — <code>user@ip</code>, or <code>local</code> for this server</label><input name="addr" required placeholder="root@160.187.23.214"></div>
     </div>
-    <div class="foot"><button type="button" onclick="mdlg.close()">Done</button><button class="pri" id="mbtn">ï¼‹ Add machine</button></div>
+    <div class="foot"><button type="button" onclick="mdlg.close()">Done</button><button class="pri" id="mbtn">＋ Add machine</button></div>
   </form>
 </dialog>
 
@@ -122,7 +122,7 @@
   </div>
   <label>Folder on server <span style="opacity:.6">(relative to home, e.g. my-api or ~/my-api, or a full path)</span></label><input name="path" required placeholder="my-api">
   <label>Restart command</label><input name="command" required placeholder="git pull && npm run build && pm2 restart my-api">
-  <label>Branch <span style="opacity:.6">(optional â€” checked out before the command)</span></label><input name="branch" placeholder="main">
+  <label>Branch <span style="opacity:.6">(optional — checked out before the command)</span></label><input name="branch" placeholder="main">
   <div class="foot"><button type="button" onclick="dlg.close()">Cancel</button><button class="pri">Save</button></div>
 </form></dialog>
 <div class="toast" id="toast"></div>
@@ -137,7 +137,7 @@ async function load(){ data = await (await fetch('api/data')).json(); render(); 
 
 function pill(n){ const s = status[n]; if(!s) return '';
   return s==='running' ? `<span class="pill running"><span class="dot"></span> running</span>`
-       : `<span class="pill ${s}">${s==='ok'?'âœ“ done':'âœ• failed'}</span>`; }
+       : `<span class="pill ${s}">${s==='ok'?'✓ done':'✕ failed'}</span>`; }
 
 function render(){
   const machines = Object.keys(data.machines);
@@ -147,24 +147,24 @@ function render(){
   const q = document.getElementById('q').value.toLowerCase();
   const shown = data.projects.map((p,i)=>({p,i}))
     .filter(({p}) => (tab==='all'||p.machine===tab) && (!q || (p.name+p.path).toLowerCase().includes(q)));
-  if (!machines.length) list.innerHTML = `<div class="empty"><h3>No machines yet</h3><p>Add a machine first, then its projects.</p><button class="pri" onclick="openMachines()">ðŸ–¥ Add machine</button></div>`;
+  if (!machines.length) list.innerHTML = `<div class="empty"><h3>No machines yet</h3><p>Add a machine first, then its projects.</p><button class="pri" onclick="openMachines()">🖥 Add machine</button></div>`;
   else list.innerHTML = machines.filter(m => (tab==='all'||tab===m) && (!q || shown.some(x=>x.p.machine===m))).map(m => {
     const items = shown.filter(x=>x.p.machine===m);
     return `<div class="group"><h2>${esc(m)} <small>${esc(data.machines[m])}</small>
-      <button onclick="openForm(-1,'${esc(m)}')">ï¼‹ Add project</button>
-      ${items.length ? `<button onclick="runMachine('${esc(m)}')" style="margin-left:6px">â–¶ Run all ${items.length}</button>` : ''}</h2>` +
+      <button onclick="openForm(-1,'${esc(m)}')">＋ Add project</button>
+      ${items.length ? `<button onclick="runMachine('${esc(m)}')" style="margin-left:6px">▶ Run all ${items.length}</button>` : ''}</h2>` +
       (items.length ? '' : `<div class="empty" style="padding:22px;margin:0 0 8px">No projects on ${esc(m)} yet.</div>`) +
       items.map(({p,i}) => `<div class="card ${sel.has(p.name)?'sel':''}">
         <input type="checkbox" ${sel.has(p.name)?'checked':''} onchange="toggle('${esc(p.name)}')">
         <div style="min-width:0;cursor:pointer" onclick="showLog('${esc(p.name)}')">
           <div class="name">${esc(p.name)} ${pill(p.name)}</div>
-          <div class="meta" title="${esc(p.path)} â†’ ${esc(p.command)}">${esc(p.path)}  Â·  ${esc(p.command)}</div>
+          <div class="meta" title="${esc(p.path)} → ${esc(p.command)}">${esc(p.path)}  ·  ${esc(p.command)}</div>
         </div>
         <div class="acts">
           <input id="br${i}" value="${esc(p.branch)}" placeholder="branch (current)" title="Branch to check out">
-          <button class="pri" onclick="run(${i})" ${status[p.name]==='running'?'disabled':''}>â–¶ Run</button>
-          <button class="ghost" title="Edit" onclick="openForm(${i})">âœŽ</button>
-          <button class="ghost" title="Remove" onclick="del(${i})">ðŸ—‘</button>
+          <button class="pri" onclick="run(${i})" ${status[p.name]==='running'?'disabled':''}>▶ Run</button>
+          <button class="ghost" title="Edit" onclick="openForm(${i})">✎</button>
+          <button class="ghost" title="Remove" onclick="del(${i})">🗑</button>
         </div></div>`).join('') + `</div>`;
   }).join('');
   selInfo.textContent = sel.size ? `${sel.size} selected` : '';
@@ -179,9 +179,9 @@ function renderMachines(){
   mlist.innerHTML = Object.entries(data.machines).map(([m,a]) => {
     const n = data.projects.filter(p=>p.machine===m).length;
     return `<div class="card" style="grid-template-columns:1fr auto;margin-bottom:6px">
-      <div><div class="name">${esc(m)}</div><div class="meta">${esc(a)} Â· ${n} project${n===1?'':'s'}</div></div>
-      <div class="acts"><button class="ghost" title="Edit" onclick="editMachine('${esc(m)}')">âœŽ</button>
-      <button class="ghost" title="Remove" onclick="delMachine('${esc(m)}')">ðŸ—‘</button></div></div>`;
+      <div><div class="name">${esc(m)}</div><div class="meta">${esc(a)} · ${n} project${n===1?'':'s'}</div></div>
+      <div class="acts"><button class="ghost" title="Edit" onclick="editMachine('${esc(m)}')">✎</button>
+      <button class="ghost" title="Remove" onclick="delMachine('${esc(m)}')">🗑</button></div></div>`;
   }).join('') || '<p style="color:var(--mute)">No machines yet.</p>';
 }
 function editMachine(m){ const f = mdlg.querySelector('form'); mEditing = m; f.name.value = m; f.addr.value = data.machines[m]; mbtn.textContent = 'Save machine'; }
@@ -190,7 +190,7 @@ function addMachine(e){
   if (addr!=='local' && !/^[\w.-]+@[\w.-]+$/.test(addr)) return toast('Address must be user@host or local');
   if (name!==mEditing && data.machines[name]) return toast('That name is taken');
   if (mEditing){ delete data.machines[mEditing]; data.projects.forEach(p => { if (p.machine===mEditing) p.machine = name; }); if (tab===mEditing) tab = name; }
-  data.machines[name] = addr; mEditing = null; mbtn.textContent = 'ï¼‹ Add machine'; f.reset();
+  data.machines[name] = addr; mEditing = null; mbtn.textContent = '＋ Add machine'; f.reset();
   save().then(renderMachines); toast('Machine saved');
 }
 function delMachine(m){
@@ -227,7 +227,7 @@ async function run(i){
       logs[p.name] += dec.decode(value); if (current===p.name){ out.textContent = logs[p.name]; out.scrollTop = 1e9; } }
     status[p.name] = r.ok && /\[exit 0\]\s*$/.test(logs[p.name]) ? 'ok' : 'fail';
   } catch(e){ logs[p.name] += '\n'+e; status[p.name] = 'fail'; }
-  p.branch = branch; toast(`${p.name}: ${status[p.name]==='ok'?'done âœ“':'failed âœ•'}`);
+  p.branch = branch; toast(`${p.name}: ${status[p.name]==='ok'?'done ✓':'failed ✕'}`);
   render(); if (current===p.name) out.textContent = logs[p.name];
 }
 const idx = n => data.projects.findIndex(p => p.name===n);
