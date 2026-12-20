@@ -1,176 +1,200 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Deploy Dash</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=VT323&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap">
 <style>
-  :root{--bg:#020403;--panel:#08120b;--panel2:#0f2216;--line:#1f4a2b;--text:#d4ffdf;--mute:#7fc493;
-        --acc:#00ff66;--ok:#00ff66;--bad:#ff4d6a;--run:#ffd000}
-  *{box-sizing:border-box}
-  html{background:var(--bg)}
-  body{margin:0;min-height:100vh;font:15px/1.55 'JetBrains Mono',ui-monospace,monospace;color:var(--text);
-       background:radial-gradient(ellipse 80% 50% at 50% 0%,#0b2a15 0%,var(--bg) 70%) fixed}
-  header{background:rgba(2,6,3,.92)!important}
-  .group h2{font-size:14px!important;color:var(--acc)!important}
-  .group h2 small{color:var(--mute)}
-  .meta{font-size:13.5px!important}
-  .tabs button{font-size:14px}
-  input::placeholder{color:#4d7f5a}
-  header h1{font-family:VT323,monospace;font-size:30px!important;letter-spacing:2px;color:var(--acc);text-shadow:0 0 8px var(--acc)}
-  header h1::before{content:">_ "}
-  header h1 span{display:none}
-  button.pri{color:#001a08!important;text-transform:uppercase;letter-spacing:.05em;box-shadow:0 0 10px rgba(0,255,102,.35)}
-  .name{color:#e0ffe8}
-  ::selection{background:var(--acc);color:#000}
-  ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
-  pre{color:#00ff66!important;text-shadow:0 0 4px rgba(0,255,102,.4);background:#000!important}
-  .card.sel{background:#0b2414!important}
-  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 28px;
-         background:rgba(13,16,23,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-  header h1{font-size:17px;margin:0 16px 0 0;display:flex;align-items:center;gap:8px}
-  header h1 span{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
-  .tabs{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:9px}
-  .tabs button{border:0;background:none;color:var(--mute);padding:6px 12px;border-radius:6px}
-  .tabs button.on{background:var(--panel2);color:var(--text)}
-  .grow{flex:1}
-  input,select{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:8px 10px;border-radius:7px;font:inherit;outline:none}
-  input:focus,select:focus{border-color:var(--acc)}
-  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:7px 13px;border-radius:7px;transition:.15s}
-  button:hover{border-color:var(--acc)}
-  button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-  button.pri:hover{filter:brightness(1.1)}
-  button.ghost{background:none;border-color:transparent;color:var(--mute);padding:6px 8px}
-  button.ghost:hover{color:var(--text);background:var(--panel2)}
-  button:disabled{opacity:.5;cursor:default}
-  main{display:grid;grid-template-columns:1fr 440px;gap:20px;padding:20px 28px;align-items:start}
-  .group h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px;display:flex;gap:8px;align-items:center}
-  .group h2 small{font-weight:400;text-transform:none;letter-spacing:0;opacity:.7}
-  .group h2 button{margin-left:auto;font-size:12px;padding:4px 10px}
-  .card{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--panel);
-        border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin-bottom:8px;transition:.15s}
-  .card:hover{border-color:#34405a}
-  .card.sel{border-color:var(--acc);background:#18203a}
-  .card input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc)}
-  .name{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
-  .meta{color:var(--mute);font-size:12.5px;margin-top:3px;font-family:ui-monospace,Consolas,monospace;
-        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:560px}
-  .acts{display:flex;gap:6px;align-items:center}
-  .acts input{width:130px;padding:6px 9px;font-size:13px}
-  .pill{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600}
-  .pill.running{background:#3a2e10;color:var(--run)} .pill.ok{background:#0f3324;color:var(--ok)} .pill.fail{background:#3a1218;color:var(--bad)}
-  .running .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--run);animation:p 1s infinite}
-  @keyframes p{50%{opacity:.3}}
-  .empty{text-align:center;color:var(--mute);padding:60px 20px;border:1px dashed var(--line);border-radius:12px;margin-top:18px}
-  aside{position:sticky;top:76px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;max-height:calc(100vh - 100px)}
-  aside .hd{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);gap:8px}
-  aside .hd b{flex:1}
-  .logtabs{display:flex;gap:4px;padding:8px 10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-  .logtabs button{font-size:12px;padding:4px 9px;display:flex;gap:6px;align-items:center}
-  .logtabs button.on{border-color:var(--acc)}
-  pre{margin:0;padding:14px;overflow:auto;flex:1;min-height:300px;font:12.5px/1.5 ui-monospace,Consolas,monospace;
-      white-space:pre-wrap;word-break:break-word;color:#c9d1e0;background:#0a0d13;border-radius:0 0 12px 12px}
-  dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:22px;width:520px}
-  dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
-  dialog h3{margin:0 0 16px}
-  dialog label{display:block;font-size:12px;color:var(--mute);margin:12px 0 5px}
-  dialog input,dialog select{width:100%}
-  dialog .row{display:flex;gap:10px} dialog .row>div{flex:1}
-  #mdlg .row>div{min-width:0}
-  #mdlg .foot{flex-wrap:wrap}
-  #mdlg details,#machineMsg{font-size:12px;color:var(--mute);margin-top:12px;overflow-wrap:anywhere;white-space:pre-line}
-  #mdlg summary{cursor:pointer}
-  #machineMsg.error{color:var(--bad)}
-  dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
-  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none}
-  .toast.show{opacity:1}
-  kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px;color:var(--mute)}
-  main{grid-template-columns:minmax(0,1fr) 440px}
-  .tabs{min-width:0;overflow:auto}
-  header>*:not(.tabs){flex-shrink:0}
-  header button,.tabs button{white-space:nowrap}
-  .group h2 span,.name,.logtabs button{overflow-wrap:anywhere;min-width:0}
-  .group h2 button{flex:none}
-  .card>div,.acts,aside,dialog .row>div{min-width:0}
-  .pick{display:grid;place-items:center;cursor:pointer}
-  .dock,#machineFilter,#logClose{display:none}
-  @media(min-width:1101px) and (max-width:1340px){
-    header{gap:8px;padding-inline:16px}
-    header h1{margin:0}
-    #q{width:150px!important}
-    header button{font-size:13px}
-  }
-  textarea{display:block;width:100%;background:var(--bg);color:var(--text);font:inherit;border:1px solid var(--line);border-radius:7px;padding:10px;resize:vertical}
-  body:has(dialog[open]){overflow:hidden}
-  @media(max-width:1100px){
-    main{grid-template-columns:minmax(0,1fr);padding:10px 16px calc(90px + env(safe-area-inset-bottom))}
-    header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 16px 10px}
-    header .grow,.tabs,.group h2 .addHere,main aside{display:none}
-    #q{grid-area:2/1/3/3;width:100%!important;min-width:0}
-    #machineFilter{display:block;grid-area:2/3/3/4;width:100%;min-width:0;max-width:150px}
-    button,input:not([type=checkbox]),select,textarea{min-height:44px;font-size:16px}
-    button{font-size:14px;touch-action:manipulation}
-    header button{padding:7px 10px}
-    .group h2{margin:12px 0;justify-content:space-between}
-    .group h2 small{display:block;opacity:1;font-weight:400}
-    .group h2 button{font-size:13px}
-    .pick{width:44px;height:44px;margin:-6px -6px -6px -10px}
-    .card input[type=checkbox]{width:22px;height:22px;margin:0}
-    .card .ghost{min-width:44px;font-size:19px}
-    .dock{display:flex;position:fixed;z-index:5;bottom:0;left:0;right:0;gap:10px;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
-    .dock button{flex:1;padding:6px;white-space:nowrap}
-    #runSel:disabled{box-shadow:none;background:var(--panel2);color:var(--mute)!important;opacity:1}
-    .toast{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;max-width:92%;overflow-wrap:anywhere;z-index:6}
-    dialog{max-width:calc(100% - 16px);max-height:calc(100dvh - 20px);padding:16px;overscroll-behavior:contain}
-    #logSheet{width:100%;max-width:none;margin:auto 0 0;padding:0;border-radius:18px 18px 0 0}
-    #logSheet aside{position:static;height:82dvh;max-height:none;padding-bottom:env(safe-area-inset-bottom)}
-    #logClose{display:block}
-    aside .hd{padding:6px 12px}
-    .logtabs{flex-wrap:nowrap;overflow:auto}
-    .logtabs button{flex:none;max-width:90%;font-size:13px}
-    pre{min-height:0;font-size:13px;overflow-wrap:anywhere}
-    header,.dock,main{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
-  }
-  @media(max-width:760px){
-    header h1{font-size:clamp(16px,5.6vw,24px)!important;letter-spacing:0;margin:0;white-space:nowrap}
-    header h1::before{display:none}
-    header button{font-size:13px;padding:6px 9px}
-    .desktop{display:none}
-    #machineFilter{max-width:105px;padding-inline:6px}
-    #list .card{grid-template-columns:auto minmax(0,1fr);gap:12px 8px;padding:14px 12px 12px;margin-bottom:12px}
-    #list .acts{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto 44px 44px;gap:4px}
-    #list .acts input{width:100%;min-width:0;font-size:16px}
-    #list .acts .pri{margin-inline:4px}
-    .name{flex-wrap:wrap;gap:4px 8px;font-size:16px}
-    .meta{max-width:100%;font-size:12px!important}
-    #mlist .card{gap:4px;padding:10px}
-    #mlist .meta{white-space:normal;overflow-wrap:anywhere}
-    dialog .row{display:block}
-    dialog .foot{position:sticky;bottom:-16px;background:var(--panel);padding-block:10px;margin-top:12px}
-    dialog .foot button{flex:1;padding:6px}
-    #mbtn{flex-basis:100%}
-    dialog label{font-size:13px}
-  }
-  @media(max-width:365px){
-    header{gap:5px}
-    header h1{font-size:16px!important}
-    #machineFilter{max-width:94px}
-    header button,.dock button{font-size:12px}
-    header button,#list .acts .pri{padding-inline:6px}
-  }
-  @media(max-height:500px){header,dialog .foot{position:static}}
+:root{color-scheme:dark;--bg:#0b0e12;--panel:#14191f;--raised:#1c232b;--line:#293039;--text:#f1f5f8;--mute:#a0adbc;--acc:#61e7b0;--mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Consolas,monospace;--pad:clamp(16px,4vw,56px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 'Space Grotesk',system-ui,-apple-system,"Segoe UI",sans-serif}
+code{font-family:var(--mono)}
+h1,h2,h3,p,pre{margin:0}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;background:#101419;min-width:0;padding:9px 12px}
+button,select,summary{cursor:pointer;touch-action:manipulation}
+button{display:inline-flex;justify-content:center;align-items:center;gap:8px;white-space:nowrap;background:var(--raised);font-weight:600;transition:background .14s,border-color .14s}
+button:hover{background:#26313b;border-color:#45525e}
+button:active{transform:translateY(1px)}
+button:disabled{pointer-events:none;color:#8895a5;background:#171d24;border-color:var(--line)}
+button.pri:enabled{background:var(--acc);color:#09281f;border-color:transparent}
+button.pri:enabled:hover{background:#8defc8}
+.ghost{border-color:transparent;background:transparent;color:var(--mute)}
+.danger{color:#ff929c}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input::placeholder,textarea::placeholder{color:#8896a6;opacity:1}
+svg{display:block;width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden],.dock,#logClose,.short{display:none}
+header{background:#101419;border-bottom:1px solid var(--line)}
+.bar,.workspace,main{max-width:1580px;margin:auto;padding-inline:var(--pad)}
+.bar,.workspace,.tools,.acts,.name,.hd,.foot,.row,.group h3,.identity{display:flex;align-items:center;gap:10px}
+.bar{padding-block:16px}
+h1{display:flex;align-items:center;gap:10px;font-size:20px;letter-spacing:-.8px;margin-right:auto}
+h1 svg{background:var(--acc);stroke:#08271e;width:34px;height:34px;padding:5px;border-radius:10px;stroke-width:2.7}
+.workspace{padding-block:32px 24px;justify-content:space-between}
+h2{font-size:28px;letter-spacing:-1px;display:flex;align-items:center;gap:12px}
+#total{font:500 13px/1.8 var(--mono);background:var(--raised);border:1px solid var(--line);color:var(--mute);padding:0 9px;border-radius:8px;letter-spacing:0}
+.field{display:flex;position:relative;align-items:center;min-width:0}
+.field svg{position:absolute;left:12px;color:var(--mute);pointer-events:none}
+.field input{width:100%;padding-left:38px}
+.search{width:clamp(200px,23vw,340px)}
+select{max-width:190px}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr);align-items:start;gap:24px;padding-bottom:60px}
+.group{margin-bottom:28px}
+.group h3{padding:0 0 12px;gap:8px;font-size:16px}
+.identity{min-width:0;margin-right:auto;overflow-wrap:anywhere;gap:8px}
+.identity svg{color:var(--acc)}
+.identity small{font:12px var(--mono);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.group h3 button{font-size:13px;padding:7px 11px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;margin-bottom:10px}
+.card:hover{border-color:#3b4651}
+.card.sel{background:#132720;border-color:#398d70}
+.pick{cursor:pointer;display:grid;place-items:center;width:40px;height:44px;margin:-6px -9px}
+.pick input{appearance:none;margin:0;padding:0;width:18px;height:18px;border-radius:5px;border:1.5px solid #617080;cursor:pointer;display:grid;place-items:center}
+.pick input:checked{background:var(--acc);border-color:var(--acc)}
+.pick input:checked:after{content:'';width:4px;height:9px;border:solid #09281f;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.project{display:block;border:0;text-align:left;background:transparent;padding:3px 0;white-space:normal}
+.project:hover{background:transparent;color:var(--acc)}
+.name{font-size:16px;letter-spacing:-.25px;line-height:1.35;font-weight:600;flex-wrap:wrap;gap:6px}
+.name,.logtabs button,.identity strong{overflow-wrap:anywhere;min-width:0}
+.meta{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color:var(--mute);font:13px/1.45 var(--mono);margin-top:5px}
+.acts{min-width:0;gap:8px}
+.branch{width:170px}
+.branch input{font:13px/20px var(--mono)}
+.run{padding-inline:18px}
+.run svg{width:14px;fill:currentColor}
+.more{padding-inline:9px}
+.pill{display:inline-flex;align-items:center;gap:6px;font:500 11px/1.5 var(--mono);letter-spacing:0;padding:2px 8px;border-radius:20px;color:#78eac0;background:#15362d}
+.pill:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.fail{background:#402329;color:#ff98a1}
+.running{background:#3c331c;color:#ffd382}
+.unknown{background:#293342;color:#c3d3ef}
+aside{position:sticky;top:24px;display:flex;flex-direction:column;background:#0d1116;border:1px solid var(--line);border-radius:16px;overflow:hidden;height:clamp(360px,60vh,740px);min-width:0}
+.hd{padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.hd b{flex:1;font-size:15px}
+.hd>svg{color:var(--acc)}
+.logtabs{display:flex;overflow:auto;padding:10px;gap:6px;flex:none;border-bottom:1px solid var(--line)}
+.logtabs button{font-size:13px;white-space:normal;flex:none;max-width:94%;background:transparent;color:var(--mute)}
+.logtabs button.on{background:var(--raised);color:var(--text);border-color:#536374}
+pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 var(--mono);padding:18px;flex:1;color:#cde5da}
+#quiet{flex:1;display:grid;place-content:center;justify-items:center;padding:24px;text-align:center;color:var(--mute);background:radial-gradient(#222a32 1px,transparent 1px) center/18px 18px}
+#quiet svg{width:54px;height:54px;padding:13px;background:#152921;color:var(--acc);border-radius:16px;margin-bottom:14px}
+#quiet b{font-size:16px;color:var(--text);margin-bottom:5px}
+#quiet[hidden]{display:none}
+.empty{text-align:center;padding:46px 16px;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+.empty p{margin:8px 0 18px}
+dialog{width:min(500px,calc(100% - 28px));max-width:none;max-height:90dvh;border-radius:18px;padding:22px;background:var(--panel);border:1px solid #35404b;color:inherit;overscroll-behavior:contain}
+dialog::backdrop{background:#030608b8;backdrop-filter:blur(5px)}
+body:has(dialog[open]){overflow:hidden}
+dialog h3{font-size:20px;letter-spacing:-.5px;margin-bottom:14px;overflow-wrap:anywhere}
+dialog label{display:block;color:#c7d2de;margin:15px 0 6px;font-size:13px;font-weight:500}
+dialog input,dialog select,textarea{width:100%;max-width:none}
+textarea{font-family:var(--mono);resize:vertical}
+.row>div,.card>div{flex:1;min-width:0}
+.foot{justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+details,#machineMsg{margin-top:12px;color:var(--mute);white-space:pre-line;font-size:13px;overflow-wrap:anywhere}
+summary{color:var(--acc)}
+#machineMsg.error{color:#ff98a1}
+#mlist .card{padding:12px}
+#mlist .meta{white-space:normal;overflow-wrap:anywhere}
+#actions pre{background:var(--bg);border-radius:10px;max-height:30vh;margin:16px 0}
+#actions button{width:100%;justify-content:flex-start;margin-top:6px}
+#actions .ghost{justify-content:center}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--raised);border:1px solid #3b4854;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:6;overflow-wrap:anywhere;width:max-content;max-width:90%}
+.toast.show{opacity:1}
+@media(max-width:1100px){
+  :root{--pad:20px}
+  main{grid-template-columns:minmax(0,1fr);padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  .workspace{padding-block:22px 18px}
+  input:not([type=checkbox]),select,textarea,.branch input{font-size:16px}
+  button,input:not([type=checkbox]),select,.group h3 button{min-height:44px}
+  .ghost{min-width:44px}
+  .dock{position:fixed;display:flex;bottom:0;inset-inline:0;gap:12px;padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom));z-index:4;background:#101419f5;backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+  .dock button{flex:1}
+  .toast{bottom:calc(82px + env(safe-area-inset-bottom))}
+  #logSheet{width:100%;max-height:94dvh;padding:0;margin:auto 0 0;border-radius:20px 20px 0 0}
+  #logSheet aside{position:static;height:86dvh;border:none;padding-bottom:env(safe-area-inset-bottom)}
+  #logClose{display:flex}
+  .bar,.workspace,main,.dock{padding-inline:max(var(--pad),env(safe-area-inset-left)) max(var(--pad),env(safe-area-inset-right))}
+  .bar{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:12px}
+}
+@media(max-width:700px){
+  :root{--pad:16px}
+  .bar{gap:6px}
+  h1{font-size:18px;gap:8px}
+  h1 svg{width:30px;height:30px}
+  .bar button{padding:8px 10px;font-size:13px;gap:5px}
+  .wide,.addHere{display:none}
+  .short{display:inline}
+  .workspace{display:block;padding-block:18px 12px}
+  h2{font-size:24px;margin-bottom:14px}
+  .tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(104px,36%);gap:8px}
+  .search,select{width:100%}
+  .group h3{font-size:15px;padding-bottom:8px}
+  .group h3 button{background:transparent;border:0;color:var(--acc);padding-inline:4px}
+  .identity{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px}
+  .identity svg{grid-row:span 2}
+  .identity small{line-height:1.6}
+  #list .card{grid-template-columns:auto minmax(0,1fr) 44px;gap:10px 8px;padding:12px 14px 14px}
+  .pick{width:44px;margin-inline:-10px}
+  .pick input{width:20px;height:20px}
+  .acts.projectActions{grid-row:2;grid-column:1/-1;gap:10px}
+  .branch{flex:1;width:auto}
+  .branch input::placeholder{font-size:14px}
+  .run{min-width:31%}
+  .more{grid-row:1;grid-column:3;margin-right:-6px}
+  .meta{font-size:12px}
+  dialog{padding:18px;max-height:94dvh}
+  .row{display:block}
+  .foot button{flex:1}
+  #mbtn{flex-basis:100%}
+  .hd{padding:8px 12px;gap:5px}
+  .dock button{padding-inline:8px;font-size:14px}
+}
+@media(max-width:370px){
+  :root{--pad:12px}
+  .bar button,.dock button{font-size:12px;padding-inline:6px}
+  h1{font-size:16px;gap:5px;white-space:nowrap}
+  h1 svg{width:25px;height:25px}
+  .bar button[aria-label="Machines"] svg{display:none}
+  .search input::placeholder{font-size:14px}
+  #machineFilter{padding-inline:6px}
+  .bar button svg{width:15px}
+  .branch input::placeholder{font-size:13px}
+  .dock{gap:6px}
+  #mlist .card{gap:3px}
+}
 </style></head><body>
-
-<header>
-  <h1><span></span>Deploy Dash</h1>
-  <div class="tabs" id="tabs"></div>
-  <input id="q" type="search" aria-label="Search projects" placeholder="Search projects" oninput="render()" style="width:220px">
-  <select id="machineFilter" aria-label="Filter machines" onchange="tab=this.value;render()"></select>
-  <div class="grow"></div>
-  <button class="pri" id="runSel" onclick="runSelected()" disabled>▶ Run selected</button>
-  <button onclick="openMachines()"><span class="desktop">🖥 </span>Machines</button>
-  <button onclick="openForm()">＋ <span class="desktop">Add </span>Project</button>
-</header>
-<div class="dock" id="dock"><button id="logOpen" onclick="showLog(current)">Output</button></div>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+  <g id="server"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h1m-1 11h1"/></g>
+  <g id="terminal"><path d="m4 5 7 7-7 7m9-1h7"/></g>
+  <g id="fork"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10m12-10c0 9-12 2-12 10"/></g>
+  <path id="play" d="M5 4v16l14-8z"/>
+  <path id="pencil" d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/>
+  <path id="trash" d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>
+  <g id="dots" fill="currentColor"><circle cx="4" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="20" cy="12" r="1"/></g>
+</defs></svg>
+<header><div class="bar">
+  <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 8-8 8 8M4 20l8-8 8 8"/></svg>Deploy Dash</h1>
+  <button onclick="openMachines()" aria-label="Machines"><svg viewBox="0 0 24 24"><use href="#server"/></svg>Machines</button>
+  <button class="pri" onclick="openForm()" aria-label="Add project"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg><span class="wide">Add project</span><span class="short">Project</span></button>
+</div></header>
+<div class="workspace">
+  <h2>Projects <span id="total"></span></h2>
+  <div class="tools">
+    <label class="field search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="Search projects" placeholder="Search projects" oninput="render()"></label>
+    <select id="machineFilter" aria-label="Filter machines" onchange="tab=this.value;render()"></select>
+    <button class="pri" id="runSel" onclick="runSelected()" disabled>Run selected</button>
+  </div>
+</div>
+<div class="dock" id="dock"><button onclick="showLog(current)"><svg viewBox="0 0 24 24"><use href="#terminal"/></svg><span id="logOpen">Output</span></button></div>
+<dialog id="actions" aria-labelledby="actionTitle">
+  <h3 id="actionTitle"></h3><p class="meta" style="white-space:normal;overflow-wrap:anywhere" id="actionPath"></p>
+  <pre id="actionCommand"></pre>
+  <button onclick="actions.close();showLog(data.projects[actionIndex].name)">View output</button>
+  <button onclick="actions.close();openForm(actionIndex)">Edit project</button>
+  <button class="danger" onclick="actions.close();del(actionIndex)">Delete project</button>
+  <button class="ghost" onclick="actions.close()">Cancel</button>
+</dialog>
 <dialog id="logSheet" aria-label="Deployment output"></dialog>
 
 <dialog id="mdlg">
@@ -204,9 +228,10 @@
 <main>
   <section id="list"></section>
   <aside id="outputPanel">
-    <div class="hd"><b>Output</b><button class="ghost" onclick="clearLogs()">Clear</button><button id="logClose" onclick="logSheet.close()">Close</button></div>
+    <div class="hd"><svg viewBox="0 0 24 24"><use href="#terminal"/></svg><b>Output</b><button class="ghost" onclick="clearLogs()">Clear</button><button id="logClose" onclick="logSheet.close()">Close</button></div>
     <div class="logtabs" id="logtabs"></div>
-    <pre id="out">Run a project to see its output here.</pre>
+    <div id="quiet"><svg viewBox="0 0 24 24"><use href="#terminal"/></svg><b>Ready to run</b>Deployment logs will appear here.</div>
+    <pre id="out" hidden></pre>
   </aside>
 </main>
 
@@ -233,7 +258,7 @@ function arrangeControls(){
     logSheet.append(outputPanel);
   } else {
     logSheet.close();
-    document.querySelector('header .grow').after(runSel);
+    document.querySelector('.tools').append(runSel);
     list.after(outputPanel);
   }
 }
@@ -251,40 +276,50 @@ async function load(){ data = await (await fetch('api/data')).json(); render(); 
 
 function pill(n){ const s = status[n]; if(!s) return '';
   return s==='running' ? `<span class="pill running"><span class="dot"></span> running</span>`
-       : `<span class="pill ${s}">${s==='ok'?'✓ done':'✕ failed'}</span>`; }
+       : `<span class="pill ${s}">${s==='ok'?'Done':s==='unknown'?'Interrupted':'Failed'}</span>`; }
 
+const icon = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
+let actionIndex;
+function openActions(i){
+  actionIndex=i;
+  const p=data.projects[i];
+  actionTitle.textContent=p.name;
+  actionPath.textContent=p.path;
+  actionCommand.textContent=p.command;
+  actions.showModal();
+}
 function render(){
-  const machines = Object.keys(data.machines);
-  tabs.innerHTML = ['all', ...machines].map(m =>
-    `<button class="${tab===m?'on':''}" onclick="tab='${esc(m)}';render()">${m==='all'?'All':esc(m)}</button>`).join('');
+  const machines=Object.keys(data.machines);
+  for(const n of sel) if(!data.projects.some(p=>p.name===n)) sel.delete(n);
   mach.innerHTML = machines.map(m => `<option>${esc(m)}</option>`).join('');
   machineFilter.innerHTML = '<option value="all">All hosts</option>' + mach.innerHTML;
   machineFilter.value = tab;
-  const q = document.getElementById('q').value.toLowerCase();
+  const query = q.value.trim().toLowerCase();
   const shown = data.projects.map((p,i)=>({p,i}))
-    .filter(({p}) => (tab==='all'||p.machine===tab) && (!q || (p.name+p.path).toLowerCase().includes(q)));
-  if (!machines.length) list.innerHTML = `<div class="empty"><h3>No machines yet</h3><p>Add a machine first, then its projects.</p><button class="pri" onclick="openMachines()">🖥 Add machine</button></div>`;
-  else list.innerHTML = machines.filter(m => (tab==='all'||tab===m) && (!q || shown.some(x=>x.p.machine===m))).map(m => {
+    .filter(({p}) => (tab==='all'||p.machine===tab) && (p.name+' '+p.path).toLowerCase().includes(query));
+  total.textContent=shown.length;
+  if (!machines.length) list.innerHTML = '<div class="empty"><h3>No machines yet</h3><p>Connect a machine to add your first project.</p><button class="pri" onclick="openMachines()">Add machine</button></div>';
+  else list.innerHTML = machines.filter(m => (tab==='all'||tab===m) && (!query || shown.some(x=>x.p.machine===m))).map(m => {
     const items = shown.filter(x=>x.p.machine===m);
-    return `<div class="group"><h2><span>${esc(m)} <small>${esc(machineLabel(data.machines[m]))}</small></span>
-      <button class="addHere" onclick="openForm(-1,'${esc(m)}')">＋ Add project</button>
-      ${items.length ? `<button onclick="runMachine([${items.map(x=>x.i)}])" style="margin-left:6px">▶ Run all ${items.length}</button>` : ''}</h2>` +
-      (items.length ? '' : `<div class="empty" style="padding:22px;margin:0 0 8px">No projects on ${esc(m)} yet.</div>`) +
+    return `<div class="group"><h3><span class="identity">${icon('server')}<strong>${esc(m)}</strong><small>${esc(machineLabel(data.machines[m]))}</small></span>
+      <button class="addHere ghost" onclick="openForm(-1,this.dataset.machine)" data-machine="${esc(m)}">+ Add project</button>
+      ${items.length ? `<button onclick="runMachine([${items.map(x=>x.i)}])">Run all (${items.length})</button>` : ''}</h3>` +
+      (items.length ? '' : `<div class="empty"><p>No projects on ${esc(m)} yet.</p><button data-machine="${esc(m)}" onclick="openForm(-1,this.dataset.machine)">Add project</button></div>`) +
       items.map(({p,i}) => `<div class="card ${sel.has(p.name)?'sel':''}">
         <label class="pick"><input type="checkbox" aria-label="Select ${esc(p.name)}" ${sel.has(p.name)?'checked':''} onchange="toggle(data.projects[${i}].name)"></label>
-        <div style="min-width:0;cursor:pointer" onclick="showLog(data.projects[${i}].name)">
-          <div class="name">${esc(p.name)} ${pill(p.name)}</div>
-          <div class="meta" title="${esc(p.path)} → ${esc(p.command)}">${esc(p.path)}  ·  ${esc(p.command)}</div>
+        <button class="project" onclick="showLog(data.projects[${i}].name)" title="View output for ${esc(p.name)}">
+          <span class="name">${esc(p.name)} ${pill(p.name)}</span>
+          <span class="meta" title="${esc(p.path)} → ${esc(p.command)}">${esc(p.path)}</span>
+        </button>
+        <div class="acts projectActions">
+          <label class="field branch">${icon('fork')}<input id="br${i}" value="${esc(branchDrafts.get(p) ?? p.branch)}" oninput="branchDrafts.set(data.projects[${i}],this.value)" placeholder="Current branch" aria-label="Branch for ${esc(p.name)}" autocapitalize="none" spellcheck="false" autocorrect="off"></label>
+          <button class="pri run" onclick="run(${i})" ${status[p.name]==='running'?'disabled':''}>${icon('play')} Run</button>
         </div>
-        <div class="acts">
-          <input id="br${i}" value="${esc(branchDrafts.get(p) ?? p.branch)}" oninput="branchDrafts.set(data.projects[${i}],this.value)" placeholder="Branch" title="Branch (blank uses current)" autocapitalize="none" spellcheck="false" autocorrect="off">
-          <button class="pri" onclick="run(${i})" ${status[p.name]==='running'?'disabled':''}>▶ Run</button>
-          <button class="ghost" title="Edit" onclick="openForm(${i})">✎</button>
-          <button class="ghost" title="Remove" onclick="del(${i})">🗑</button>
-        </div></div>`).join('') + `</div>`;
+        <button class="ghost more" aria-label="Options for ${esc(p.name)}" onclick="openActions(${i})">${icon('dots')}</button>
+      </div>`).join('') + '</div>';
   }).join('');
-  if(q && !shown.length && machines.length) list.innerHTML='<div class="empty">No matching projects</div>';
-  runSel.textContent = sel.size ? `▶ Run selected (${sel.size})` : '▶ Run selected';
+  if(query && !shown.length && machines.length) list.innerHTML='<div class="empty">No matching projects</div>';
+  runSel.textContent = sel.size ? `Run selected (${sel.size})` : 'Run selected';
   runSel.disabled = !sel.size;
   renderLogTabs();
 }
@@ -299,8 +334,8 @@ function renderMachines(){
     const n = data.projects.filter(p=>p.machine===m).length;
     return `<div class="card" style="grid-template-columns:1fr auto;margin-bottom:6px">
       <div><div class="name">${esc(m)}</div><div class="meta">${esc(machineLabel(a))} · ${n} project${n===1?'':'s'}</div></div>
-      <div class="acts"><button class="ghost" title="Edit" onclick="editMachine('${esc(m)}')">✎</button>
-      <button class="ghost" title="Remove" onclick="delMachine('${esc(m)}')">🗑</button></div></div>`;
+      <div class="acts"><button class="ghost" aria-label="Edit ${esc(m)}" data-machine="${esc(m)}" onclick="editMachine(this.dataset.machine)">${icon('pencil')}</button>
+      <button class="ghost" aria-label="Remove ${esc(m)}" data-machine="${esc(m)}" onclick="delMachine(this.dataset.machine)">${icon('trash')}</button></div></div>`;
   }).join('') || '<p style="color:var(--mute)">No machines yet.</p>';
 }
 let testVersion = 0;
@@ -406,8 +441,11 @@ async function run(i){
     for(;;){ const {done,value} = await rd.read(); if (done) break;
       logs[p.name] += dec.decode(value); if (current===p.name){ out.textContent = logs[p.name]; out.scrollTop = 1e9; } }
     status[p.name] = r.ok && /\[exit 0\]\s*$/.test(logs[p.name]) ? 'ok' : 'fail';
-  } catch(e){ logs[p.name] += '\n'+e; status[p.name] = 'fail'; }
-  p.branch = branch; toast(`${p.name}: ${status[p.name]==='ok'?'done ✓':'failed ✕'}`);
+  } catch(e){
+    logs[p.name] += '\nConnection interrupted. The deployment result is unknown. Check the server before retrying.';
+    status[p.name] = 'unknown';
+  }
+  p.branch = branch; toast(`${p.name}: ${status[p.name]==='ok'?'done':status[p.name]==='unknown'?'connection interrupted':'failed'}`);
   render(); if (current===p.name) out.textContent = logs[p.name];
 }
 const idx = n => data.projects.findIndex(p => p.name===n);
@@ -425,8 +463,10 @@ function showLog(n){
   renderLogTabs();
 }
 function renderLogTabs(){
+  quiet.hidden=current!==null;
+  out.hidden=!quiet.hidden;
   logtabs.innerHTML = Object.keys(logs).map(n =>
-    `<button class="${current===n?'on':''}" onclick="showLog('${esc(n)}')">${esc(n)} ${pill(n)}</button>`).join('');
+    `<button class="${current===n?'on':''}" data-name="${esc(n)}" onclick="showLog(this.dataset.name)">${esc(n)} ${pill(n)}</button>`).join('');
   logtabs.style.display = Object.keys(logs).length ? '' : 'none';
   if(compact.matches){
     const count=Object.values(status).filter(s=>s==='running').length;
