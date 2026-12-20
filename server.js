@@ -49,8 +49,10 @@ http.createServer(async (req, res) => {
       if (b && !/^[\w.\/-]+$/.test(b)) { res.writeHead(400); return res.end('bad branch name'); }
       if (b !== (p.branch || '')) { p.branch = b; save(d); } // remember last branch
 
-      // relative paths resolve from the login home dir; "~/x" is expanded by the shell
-      const dir = p.path.trim(), cd = dir === '~' ? '~' : dir.startsWith('~/') ? '~/' + q(dir.slice(2)) : q(dir);
+      // Local bash inherits the dashboard's cwd. Expand ~ on the execution host.
+      const dir = p.path.trim();
+      if (!dir) { res.writeHead(400); return res.end('missing project folder'); }
+      const cd = dir === '~' ? '~' : dir.startsWith('/') ? q(dir) : '~/' + q(dir.replace(/^~\//, ''));
       const remote = `cd ${cd} && ` +
         (b ? `git fetch --all && git checkout ${q(b)} && ` : '') + p.command;
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
