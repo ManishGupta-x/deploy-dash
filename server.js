@@ -35,8 +35,8 @@ http.createServer(async (req, res) => {
   if (BASE && url.pathname.startsWith(BASE + '/')) url.pathname = url.pathname.slice(BASE.length);
   if (!authed(req)) { res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="deploy-dash"' }); return res.end('login required'); }
   try {
-    if (url.pathname === '/') return res.end(fs.readFileSync(path.join(__dirname, 'index.html')));
-    if (url.pathname === '/api/data' && req.method === 'GET') return res.end(JSON.stringify(load()));
+    if (url.pathname === '/') return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(fs.readFileSync(path.join(__dirname, 'index.html')));
+    if (url.pathname === '/api/data' && req.method === 'GET') return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(load()));
     if (url.pathname === '/api/data' && req.method === 'PUT') { save(await body(req)); return res.end('ok'); }
 
     if (url.pathname === '/api/run' && req.method === 'POST') {
