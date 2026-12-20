@@ -19,6 +19,7 @@ const body = (req) => new Promise((r) => { let b = ''; req.on('data', (c) => (b 
 // Exposed beyond localhost? Then a password is mandatory (browser login prompt, user: admin).
 const HOST = process.env.HOST || '127.0.0.1', PORT = +process.env.PORT || 4000, PASS = process.env.DASH_PASSWORD;
 if (HOST !== '127.0.0.1' && !PASS) { console.error('Set DASH_PASSWORD when HOST is not 127.0.0.1'); process.exit(1); }
+const BASE = (process.env.BASE || '').replace(/\/+$/, '');
 const crypto = require('crypto');
 const authed = (req) => {
   if (!PASS) return true;
@@ -29,6 +30,9 @@ const authed = (req) => {
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
+  // BASE=/portal lets a proxy pass the prefix through unchanged
+  if (BASE && url.pathname === BASE) { res.writeHead(301, { Location: BASE + '/' }); return res.end(); }
+  if (BASE && url.pathname.startsWith(BASE + '/')) url.pathname = url.pathname.slice(BASE.length);
   if (!authed(req)) { res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="deploy-dash"' }); return res.end('login required'); }
   try {
     if (url.pathname === '/') return res.end(fs.readFileSync(path.join(__dirname, 'index.html')));
