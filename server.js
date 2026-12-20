@@ -1,0 +1,65 @@
+// Tiny deploy dashboard. Run: node server.js  ->  http://localhost:4000
+// Uses your own ssh (keys / ~/.ssh/config). No dependencies.
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { spawn } = require('child_process');
+
+const DB = path.join(__dirname, 'projects.json');
+const load = () => JSON.parse(fs.readFileSync(DB, 'utf8'));
+const save = (d) => fs.writeFileSync(DB, JSON.stringify(d, null, 2));
+if (!fs.existsSync(DB)) save({
+  machines: { nightmare: 'root@160.187.23.214', cdn: 'root@51.79.177.173' },
+  projects: [],
+});
+
+const q = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`; // shell single-quote
+const body = (req) => new Promise((r) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => r(b ? JSON.parse(b) : {})); });
+
+// Exposed beyond localhost? Then a password is mandatory (browser login prompt, user: admin).
+const HOST = process.env.HOST || '127.0.0.1', PORT = +process.env.PORT || 4000, PASS = process.env.DASH_PASSWORD;
+if (HOST !== '127.0.0.1' && !PASS) { console.error('Set DASH_PASSWORD when HOST is not 127.0.0.1'); process.exit(1); }
+const crypto = require('crypto');
+const authed = (req) => {
+  if (!PASS) return true;
+  const got = Buffer.from((req.headers.authorization || '').replace(/^Basic /, ''), 'base64').toString();
+  const a = crypto.createHash('sha256').update(got).digest(), b = crypto.createHash('sha256').update('admin:' + PASS).digest();
+  return crypto.timingSafeEqual(a, b);
+};
+
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  if (!authed(req)) { res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="deploy-dash"' }); return res.end('login required'); }
+  try {
+    if (url.pathname === '/') return res.end(fs.readFileSync(path.join(__dirname, 'index.html')));
+    if (url.pathname === '/api/data' && req.method === 'GET') return res.end(JSON.stringify(load()));
+    if (url.pathname === '/api/data' && req.method === 'PUT') { save(await body(req)); return res.end('ok'); }
+
+    if (url.pathname === '/api/run' && req.method === 'POST') {
+      const { name, branch } = await body(req);
+      const d = load();
+      const p = d.projects.find((x) => x.name === name);
+      const target = p && d.machines[p.machine];
+      if (!target) { res.writeHead(400); return res.end('unknown project/machine'); }
+      const b = (branch ?? p.branch ?? '').trim();
+      if (b && !/^[\w.\/-]+$/.test(b)) { res.writeHead(400); return res.end('bad branch name'); }
+      if (b !== (p.branch || '')) { p.branch = b; save(d); } // remember last branch
+
+      const remote = `cd ${q(p.path)} && ` +
+        (b ? `git fetch --all && git checkout ${q(b)} && ` : '') + p.command;
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      // target "local" = run on the machine this dashboard runs on; otherwise user@host over ssh
+      const local = target === 'local';
+      if (!local && !/^[\w.-]+@[\w.-]+$/.test(target)) { res.end('bad machine address (use user@host or local)\n[exit 1]\n'); return; }
+      res.write(`$ ${local ? '' : 'ssh ' + target + ' '}${remote}\n`);
+      const ssh = local ? spawn('bash', ['-lc', remote])
+        : spawn('ssh', ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', target, remote]);
+      ssh.stdout.on('data', (c) => res.write(c));
+      ssh.stderr.on('data', (c) => res.write(c));
+      ssh.on('error', (e) => res.end(`\n[error] ${e.message}\n`));
+      ssh.on('close', (code) => res.end(`\n[exit ${code}]\n`));
+      return;
+    }
+    res.writeHead(404); res.end();
+  } catch (e) { res.writeHead(500); res.end(String(e)); }
+}).listen(PORT, HOST, () => console.log(`http://${HOST}:${PORT}`));
