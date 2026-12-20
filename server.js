@@ -3,7 +3,8 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, execFile } = require('child_process');
+const { sshArgs } = require('./ssh');
 
 const DB = path.join(__dirname, 'projects.json');
 const load = () => JSON.parse(fs.readFileSync(DB, 'utf8'));
@@ -37,7 +38,27 @@ http.createServer(async (req, res) => {
   try {
     if (url.pathname === '/') return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(fs.readFileSync(path.join(__dirname, 'index.html')));
     if (url.pathname === '/api/data' && req.method === 'GET') return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(load()));
-    if (url.pathname === '/api/data' && req.method === 'PUT') { save(await body(req)); return res.end('ok'); }
+    if (url.pathname === '/api/data' && req.method === 'PUT') {
+      const data = await body(req);
+      try { for (const machine of Object.values(data.machines)) sshArgs(machine); }
+      catch (e) { res.writeHead(400); return res.end(e.message); }
+      save(data); return res.end('ok');
+    }
+
+    if (url.pathname === '/api/test-ssh' && req.method === 'POST') {
+      if (req.headers['content-type'] !== 'application/json') { res.writeHead(415); return res.end(); }
+      let args;
+      try { args = sshArgs(await body(req), { checkFile: true }); }
+      catch (e) { res.writeHead(400); return res.end(e.message); }
+      if (!args) { res.writeHead(400); return res.end('Local machines do not use SSH.'); }
+      execFile('ssh', [...args, 'true'], {timeout: 15000}, (err, stdout, stderr) => {
+        res.setHeader('Content-Type', 'text/plain');
+        if (!err) return res.end('SSH connection successful.');
+        res.statusCode = 502;
+        res.end(err.killed ? 'SSH connection timed out.' : stderr.trim() || 'SSH failed. Check the SSH client and settings.');
+      });
+      return;
+    }
 
     if (url.pathname === '/api/run' && req.method === 'POST') {
       const { name, branch } = await body(req);
@@ -45,6 +66,9 @@ http.createServer(async (req, res) => {
       const p = d.projects.find((x) => x.name === name);
       const target = p && d.machines[p.machine];
       if (!target) { res.writeHead(400); return res.end('unknown project/machine'); }
+      let args;
+      try { args = sshArgs(target, { checkFile: true }); }
+      catch (e) { res.writeHead(400); return res.end(e.message); }
       const b = (branch ?? p.branch ?? '').trim();
       if (b && !/^[\w.\/-]+$/.test(b)) { res.writeHead(400); return res.end('bad branch name'); }
       if (b !== (p.branch || '')) { p.branch = b; save(d); } // remember last branch
@@ -56,12 +80,8 @@ http.createServer(async (req, res) => {
       const remote = `cd ${cd} && ` +
         (b ? `git fetch --all && git checkout ${q(b)} && ` : '') + p.command;
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
-      // target "local" = run on the machine this dashboard runs on; otherwise user@host over ssh
-      const local = target === 'local';
-      if (!local && !/^[\w.-]+@[\w.-]+$/.test(target)) { res.end('bad machine address (use user@host or local)\n[exit 1]\n'); return; }
-      res.write(`$ ${local ? '' : 'ssh ' + target + ' '}${remote}\n`);
-      const ssh = local ? spawn('bash', ['-lc', remote])
-        : spawn('ssh', ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', target, remote]);
+      res.write(`$ ${args ? 'ssh ' + args[args.length - 1] + ' ' : ''}${remote}\n`);
+      const ssh = args ? spawn('ssh', [...args, remote]) : spawn('bash', ['-lc', remote]);
       ssh.stdout.on('data', (c) => res.write(c));
       ssh.stderr.on('data', (c) => res.write(c));
       ssh.on('error', (e) => res.end(`\n[error] ${e.message}\n`));

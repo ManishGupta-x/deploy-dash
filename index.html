@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Deploy Dash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=VT323&display=swap" rel="stylesheet">
@@ -43,7 +43,6 @@
   button.ghost:hover{color:var(--text);background:var(--panel2)}
   button:disabled{opacity:.5;cursor:default}
   main{display:grid;grid-template-columns:1fr 440px;gap:20px;padding:20px 28px;align-items:start}
-  @media(max-width:1100px){main{grid-template-columns:1fr}}
   .group h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px;display:flex;gap:8px;align-items:center}
   .group h2 small{font-weight:400;text-transform:none;letter-spacing:0;opacity:.7}
   .group h2 button{margin-left:auto;font-size:12px;padding:4px 10px}
@@ -76,39 +75,136 @@
   dialog label{display:block;font-size:12px;color:var(--mute);margin:12px 0 5px}
   dialog input,dialog select{width:100%}
   dialog .row{display:flex;gap:10px} dialog .row>div{flex:1}
+  #mdlg .row>div{min-width:0}
+  #mdlg .foot{flex-wrap:wrap}
+  #mdlg details,#machineMsg{font-size:12px;color:var(--mute);margin-top:12px;overflow-wrap:anywhere;white-space:pre-line}
+  #mdlg summary{cursor:pointer}
+  #machineMsg.error{color:var(--bad)}
   dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none}
   .toast.show{opacity:1}
   kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px;color:var(--mute)}
+  main{grid-template-columns:minmax(0,1fr) 440px}
+  .tabs{min-width:0;overflow:auto}
+  header>*:not(.tabs){flex-shrink:0}
+  header button,.tabs button{white-space:nowrap}
+  .group h2 span,.name,.logtabs button{overflow-wrap:anywhere;min-width:0}
+  .group h2 button{flex:none}
+  .card>div,.acts,aside,dialog .row>div{min-width:0}
+  .pick{display:grid;place-items:center;cursor:pointer}
+  .dock,#machineFilter,#logClose{display:none}
+  @media(min-width:1101px) and (max-width:1340px){
+    header{gap:8px;padding-inline:16px}
+    header h1{margin:0}
+    #q{width:150px!important}
+    header button{font-size:13px}
+  }
+  textarea{display:block;width:100%;background:var(--bg);color:var(--text);font:inherit;border:1px solid var(--line);border-radius:7px;padding:10px;resize:vertical}
+  body:has(dialog[open]){overflow:hidden}
+  @media(max-width:1100px){
+    main{grid-template-columns:minmax(0,1fr);padding:10px 16px calc(90px + env(safe-area-inset-bottom))}
+    header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 16px 10px}
+    header .grow,.tabs,.group h2 .addHere,main aside{display:none}
+    #q{grid-area:2/1/3/3;width:100%!important;min-width:0}
+    #machineFilter{display:block;grid-area:2/3/3/4;width:100%;min-width:0;max-width:150px}
+    button,input:not([type=checkbox]),select,textarea{min-height:44px;font-size:16px}
+    button{font-size:14px;touch-action:manipulation}
+    header button{padding:7px 10px}
+    .group h2{margin:12px 0;justify-content:space-between}
+    .group h2 small{display:block;opacity:1;font-weight:400}
+    .group h2 button{font-size:13px}
+    .pick{width:44px;height:44px;margin:-6px -6px -6px -10px}
+    .card input[type=checkbox]{width:22px;height:22px;margin:0}
+    .card .ghost{min-width:44px;font-size:19px}
+    .dock{display:flex;position:fixed;z-index:5;bottom:0;left:0;right:0;gap:10px;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+    .dock button{flex:1;padding:6px;white-space:nowrap}
+    #runSel:disabled{box-shadow:none;background:var(--panel2);color:var(--mute)!important;opacity:1}
+    .toast{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;max-width:92%;overflow-wrap:anywhere;z-index:6}
+    dialog{max-width:calc(100% - 16px);max-height:calc(100dvh - 20px);padding:16px;overscroll-behavior:contain}
+    #logSheet{width:100%;max-width:none;margin:auto 0 0;padding:0;border-radius:18px 18px 0 0}
+    #logSheet aside{position:static;height:82dvh;max-height:none;padding-bottom:env(safe-area-inset-bottom)}
+    #logClose{display:block}
+    aside .hd{padding:6px 12px}
+    .logtabs{flex-wrap:nowrap;overflow:auto}
+    .logtabs button{flex:none;max-width:90%;font-size:13px}
+    pre{min-height:0;font-size:13px;overflow-wrap:anywhere}
+    header,.dock,main{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+  }
+  @media(max-width:760px){
+    header h1{font-size:clamp(16px,5.6vw,24px)!important;letter-spacing:0;margin:0;white-space:nowrap}
+    header h1::before{display:none}
+    header button{font-size:13px;padding:6px 9px}
+    .desktop{display:none}
+    #machineFilter{max-width:105px;padding-inline:6px}
+    #list .card{grid-template-columns:auto minmax(0,1fr);gap:12px 8px;padding:14px 12px 12px;margin-bottom:12px}
+    #list .acts{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto 44px 44px;gap:4px}
+    #list .acts input{width:100%;min-width:0;font-size:16px}
+    #list .acts .pri{margin-inline:4px}
+    .name{flex-wrap:wrap;gap:4px 8px;font-size:16px}
+    .meta{max-width:100%;font-size:12px!important}
+    #mlist .card{gap:4px;padding:10px}
+    #mlist .meta{white-space:normal;overflow-wrap:anywhere}
+    dialog .row{display:block}
+    dialog .foot{position:sticky;bottom:-16px;background:var(--panel);padding-block:10px;margin-top:12px}
+    dialog .foot button{flex:1;padding:6px}
+    #mbtn{flex-basis:100%}
+    dialog label{font-size:13px}
+  }
+  @media(max-width:365px){
+    header{gap:5px}
+    header h1{font-size:16px!important}
+    #machineFilter{max-width:94px}
+    header button,.dock button{font-size:12px}
+    header button,#list .acts .pri{padding-inline:6px}
+  }
+  @media(max-height:500px){header,dialog .foot{position:static}}
 </style></head><body>
 
 <header>
   <h1><span></span>Deploy Dash</h1>
   <div class="tabs" id="tabs"></div>
-  <input id="q" placeholder="Search…  /" oninput="render()" style="width:220px">
+  <input id="q" type="search" aria-label="Search projects" placeholder="Search projects" oninput="render()" style="width:220px">
+  <select id="machineFilter" aria-label="Filter machines" onchange="tab=this.value;render()"></select>
   <div class="grow"></div>
-  <span id="selInfo" style="color:var(--mute);font-size:13px"></span>
   <button class="pri" id="runSel" onclick="runSelected()" disabled>▶ Run selected</button>
-  <button onclick="openMachines()">🖥 Machines</button>
-  <button onclick="openForm()">＋ Add project</button>
+  <button onclick="openMachines()"><span class="desktop">🖥 </span>Machines</button>
+  <button onclick="openForm()">＋ <span class="desktop">Add </span>Project</button>
 </header>
+<div class="dock" id="dock"><button id="logOpen" onclick="showLog(current)">Output</button></div>
+<dialog id="logSheet" aria-label="Deployment output"></dialog>
 
 <dialog id="mdlg">
   <h3>Machines</h3>
   <div id="mlist"></div>
-  <form onsubmit="addMachine(event)" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+  <form id="machineForm" oninput="updateSSH()" onsubmit="addMachine(event)" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
     <div class="row">
       <div><label>Name</label><input name="name" required placeholder="nightmare"></div>
-      <div style="flex:1.4"><label>Address — <code>user@ip</code>, or <code>local</code> for this server</label><input name="addr" required placeholder="root@160.187.23.214"></div>
+      <div style="flex:1.4"><label>Address (user@host or local)</label><input name="addr" required placeholder="deploy@server4"></div>
     </div>
-    <div class="foot"><button type="button" onclick="mdlg.close()">Done</button><button class="pri" id="mbtn">＋ Add machine</button></div>
+    <div id="sshFields">
+      <div class="row">
+        <div style="flex:0 0 95px"><label for="sshPort">SSH port</label><input id="sshPort" type="number" min="1" max="65535" placeholder="Default"></div>
+        <div><label for="sshKey">Private key path on dashboard server</label><input id="sshKey" placeholder="~/.ssh/id_ed25519" autocomplete="off"></div>
+      </div>
+      <details><summary>Set up passwordless SSH</summary>Run these steps as the account running Deploy Dash. Replace user@host with the remote address. For a custom port, add -p PORT before user@host.
+
+        Use an existing key or create a new one at an unused path.
+        <code>ssh-keygen -t ed25519 -f ~/.ssh/deploy_dash</code>
+
+        Install the public key and verify the host fingerprint with your server administrator before accepting it.
+        <code>ssh-copy-id -i ~/.ssh/deploy_dash.pub user@host</code>
+
+        Enter <code>~/.ssh/deploy_dash</code> above. Never paste key contents. For encrypted keys, make the unlocked SSH agent available to the dashboard process. Leave both fields blank to use SSH defaults.</details>
+    </div>
+    <div id="machineMsg" role="status"></div>
+    <div class="foot"><button type="button" id="testSSH" onclick="testConnection()">Test SSH</button><button type="button" onclick="mdlg.close()">Done</button><button class="pri" id="mbtn">＋ Add machine</button></div>
   </form>
 </dialog>
 
 <main>
   <section id="list"></section>
-  <aside>
-    <div class="hd"><b>Output</b><button class="ghost" onclick="clearLogs()">Clear</button></div>
+  <aside id="outputPanel">
+    <div class="hd"><b>Output</b><button class="ghost" onclick="clearLogs()">Clear</button><button id="logClose" onclick="logSheet.close()">Close</button></div>
     <div class="logtabs" id="logtabs"></div>
     <pre id="out">Run a project to see its output here.</pre>
   </aside>
@@ -121,7 +217,7 @@
     <div><label>Machine</label><select name="machine" id="mach"></select></div>
   </div>
   <label>Folder on server <span style="opacity:.6">(relative to home, e.g. my-api or ~/my-api, or a full path)</span></label><input name="path" required placeholder="my-api">
-  <label>Restart command</label><input name="command" required placeholder="git pull && npm run build && pm2 restart my-api">
+  <label for="command">Restart command</label><textarea id="command" name="command" rows="3" required placeholder="git pull && npm run build && pm2 restart my-api"></textarea>
   <label>Branch <span style="opacity:.6">(optional — checked out before the command)</span></label><input name="branch" placeholder="main">
   <div class="foot"><button type="button" onclick="dlg.close()">Cancel</button><button class="pri">Save</button></div>
 </form></dialog>
@@ -130,9 +226,27 @@
 <script>
 let data, tab = 'all', editing = -1, current = null;
 const sel = new Set(), status = {}, logs = {};
+const compact = matchMedia('(max-width:1100px)');
+function arrangeControls(){
+  if(compact.matches){
+    dock.append(runSel);
+    logSheet.append(outputPanel);
+  } else {
+    logSheet.close();
+    document.querySelector('header .grow').after(runSel);
+    list.after(outputPanel);
+  }
+}
+compact.addEventListener('change',arrangeControls);
+arrangeControls();
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); };
-const save = () => fetch('api/data', {method:'PUT', body:JSON.stringify(data)}).then(render);
+async function save(next=data){
+  const response = await fetch('api/data', {method:'PUT', body:JSON.stringify(next)});
+  if(!response.ok) throw new Error(await response.text());
+  data = next;
+  render();
+}
 async function load(){ data = await (await fetch('api/data')).json(); render(); }
 
 function pill(n){ const s = status[n]; if(!s) return '';
@@ -144,59 +258,122 @@ function render(){
   tabs.innerHTML = ['all', ...machines].map(m =>
     `<button class="${tab===m?'on':''}" onclick="tab='${esc(m)}';render()">${m==='all'?'All':esc(m)}</button>`).join('');
   mach.innerHTML = machines.map(m => `<option>${esc(m)}</option>`).join('');
+  machineFilter.innerHTML = '<option value="all">All hosts</option>' + mach.innerHTML;
+  machineFilter.value = tab;
   const q = document.getElementById('q').value.toLowerCase();
   const shown = data.projects.map((p,i)=>({p,i}))
     .filter(({p}) => (tab==='all'||p.machine===tab) && (!q || (p.name+p.path).toLowerCase().includes(q)));
   if (!machines.length) list.innerHTML = `<div class="empty"><h3>No machines yet</h3><p>Add a machine first, then its projects.</p><button class="pri" onclick="openMachines()">🖥 Add machine</button></div>`;
   else list.innerHTML = machines.filter(m => (tab==='all'||tab===m) && (!q || shown.some(x=>x.p.machine===m))).map(m => {
     const items = shown.filter(x=>x.p.machine===m);
-    return `<div class="group"><h2>${esc(m)} <small>${esc(data.machines[m])}</small>
-      <button onclick="openForm(-1,'${esc(m)}')">＋ Add project</button>
-      ${items.length ? `<button onclick="runMachine('${esc(m)}')" style="margin-left:6px">▶ Run all ${items.length}</button>` : ''}</h2>` +
+    return `<div class="group"><h2><span>${esc(m)} <small>${esc(machineLabel(data.machines[m]))}</small></span>
+      <button class="addHere" onclick="openForm(-1,'${esc(m)}')">＋ Add project</button>
+      ${items.length ? `<button onclick="runMachine([${items.map(x=>x.i)}])" style="margin-left:6px">▶ Run all ${items.length}</button>` : ''}</h2>` +
       (items.length ? '' : `<div class="empty" style="padding:22px;margin:0 0 8px">No projects on ${esc(m)} yet.</div>`) +
       items.map(({p,i}) => `<div class="card ${sel.has(p.name)?'sel':''}">
-        <input type="checkbox" ${sel.has(p.name)?'checked':''} onchange="toggle('${esc(p.name)}')">
-        <div style="min-width:0;cursor:pointer" onclick="showLog('${esc(p.name)}')">
+        <label class="pick"><input type="checkbox" aria-label="Select ${esc(p.name)}" ${sel.has(p.name)?'checked':''} onchange="toggle(data.projects[${i}].name)"></label>
+        <div style="min-width:0;cursor:pointer" onclick="showLog(data.projects[${i}].name)">
           <div class="name">${esc(p.name)} ${pill(p.name)}</div>
           <div class="meta" title="${esc(p.path)} → ${esc(p.command)}">${esc(p.path)}  ·  ${esc(p.command)}</div>
         </div>
         <div class="acts">
-          <input id="br${i}" value="${esc(p.branch)}" placeholder="branch (current)" title="Branch to check out">
+          <input id="br${i}" value="${esc(branchDrafts.get(p) ?? p.branch)}" oninput="branchDrafts.set(data.projects[${i}],this.value)" placeholder="Branch" title="Branch (blank uses current)" autocapitalize="none" spellcheck="false" autocorrect="off">
           <button class="pri" onclick="run(${i})" ${status[p.name]==='running'?'disabled':''}>▶ Run</button>
           <button class="ghost" title="Edit" onclick="openForm(${i})">✎</button>
           <button class="ghost" title="Remove" onclick="del(${i})">🗑</button>
         </div></div>`).join('') + `</div>`;
   }).join('');
-  selInfo.textContent = sel.size ? `${sel.size} selected` : '';
+  if(q && !shown.length && machines.length) list.innerHTML='<div class="empty">No matching projects</div>';
+  runSel.textContent = sel.size ? `▶ Run selected (${sel.size})` : '▶ Run selected';
   runSel.disabled = !sel.size;
   renderLogTabs();
 }
 
+const branchDrafts = new WeakMap();
 function toggle(n){ sel.has(n) ? sel.delete(n) : sel.add(n); render(); }
 let mEditing = null;
-function openMachines(){ renderMachines(); mdlg.showModal(); }
+function machineLabel(a){ return typeof a==='string' ? a : a.address + (a.port ? ':'+a.port : ''); }
+function openMachines(){ editMachine(null); renderMachines(); mdlg.showModal(); mdlg.scrollTop=0; }
 function renderMachines(){
   mlist.innerHTML = Object.entries(data.machines).map(([m,a]) => {
     const n = data.projects.filter(p=>p.machine===m).length;
     return `<div class="card" style="grid-template-columns:1fr auto;margin-bottom:6px">
-      <div><div class="name">${esc(m)}</div><div class="meta">${esc(a)} · ${n} project${n===1?'':'s'}</div></div>
+      <div><div class="name">${esc(m)}</div><div class="meta">${esc(machineLabel(a))} · ${n} project${n===1?'':'s'}</div></div>
       <div class="acts"><button class="ghost" title="Edit" onclick="editMachine('${esc(m)}')">✎</button>
       <button class="ghost" title="Remove" onclick="delMachine('${esc(m)}')">🗑</button></div></div>`;
   }).join('') || '<p style="color:var(--mute)">No machines yet.</p>';
 }
-function editMachine(m){ const f = mdlg.querySelector('form'); mEditing = m; f.name.value = m; f.addr.value = data.machines[m]; mbtn.textContent = 'Save machine'; }
-function addMachine(e){
-  e.preventDefault(); const f = e.target, name = f.name.value.trim(), addr = f.addr.value.trim();
-  if (addr!=='local' && !/^[\w.-]+@[\w.-]+$/.test(addr)) return toast('Address must be user@host or local');
-  if (name!==mEditing && data.machines[name]) return toast('That name is taken');
-  if (mEditing){ delete data.machines[mEditing]; data.projects.forEach(p => { if (p.machine===mEditing) p.machine = name; }); if (tab===mEditing) tab = name; }
-  data.machines[name] = addr; mEditing = null; mbtn.textContent = '＋ Add machine'; f.reset();
-  save().then(renderMachines); toast('Machine saved');
+let testVersion = 0;
+function machineMessage(msg,error=false){
+  machineMsg.textContent=msg;
+  machineMsg.classList.toggle('error',error);
+}
+function updateSSH(){
+  testVersion++;
+  machineMessage('');
+  const local = machineForm.addr.value.trim()==='local';
+  sshFields.hidden=testSSH.hidden=sshKey.disabled=sshPort.disabled=local;
+  testSSH.disabled=false;
+}
+function editMachine(m){
+  mEditing=m;
+  machineForm.reset();
+  if(m!==null){
+    const a=data.machines[m];
+    machineForm.elements.namedItem('name').value=m;
+    machineForm.addr.value=typeof a==='string'?a:a.address;
+    sshPort.value=a.port??'';
+    sshKey.value=a.keyPath??'';
+  }
+  mbtn.textContent=m===null?'＋ Add machine':'Save machine';
+  updateSSH();
+  if(m!==null) machineForm.scrollIntoView({block:'start'});
+}
+function machineValue(){
+  const address=machineForm.addr.value.trim(), keyPath=sshKey.value.trim();
+  if(address==='local' || (!sshPort.value && !keyPath)) return address;
+  if(keyPath && (!/^(?:~?\/|[A-Za-z]:[\\/])/.test(keyPath) || /PRIVATE KEY|\.pub$/i.test(keyPath)))
+    throw new Error('Enter the private key file path only, such as ~/.ssh/deploy_dash.');
+  const value={address};
+  if(sshPort.value) value.port=Number(sshPort.value);
+  if(keyPath) value.keyPath=keyPath;
+  return value;
+}
+async function testConnection(){
+  if(!machineForm.addr.reportValidity() || !sshPort.reportValidity()) return;
+  const version=++testVersion;
+  testSSH.disabled=true;
+  machineMessage('Testing SSH…');
+  try {
+    const r=await fetch('api/test-ssh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(machineValue())});
+    const message=await r.text();
+    if(version===testVersion) machineMessage(message,!r.ok);
+  } catch(e){ if(version===testVersion) machineMessage(e.message,true); }
+  finally { if(version===testVersion) testSSH.disabled=false; }
+}
+async function addMachine(e){
+  e.preventDefault();
+  const name = e.target.elements.namedItem('name').value.trim();
+  if(!name || (name!==mEditing && name in data.machines)) return machineMessage('Enter a unique machine name.',true);
+  const next=structuredClone(data), old=mEditing;
+  if(old && old!==name){
+    delete next.machines[old];
+    next.projects.forEach(p=>{ if(p.machine===old) p.machine=name; });
+  }
+  try {
+    next.machines[name]=machineValue();
+    await save(next);
+    if(tab===old){ tab=name; render(); }
+    editMachine(null);
+    renderMachines();
+    machineMessage('Machine saved.');
+  } catch(err){ machineMessage(err.message,true); }
 }
 function delMachine(m){
   const n = data.projects.filter(p=>p.machine===m).length;
   if (!confirm(`Remove machine "${m}"${n?` and its ${n} project(s)`:''} from the dashboard?`)) return;
   delete data.machines[m]; data.projects = data.projects.filter(p=>p.machine!==m); if (tab===m) tab='all';
+  if(mEditing===m) editMachine(null);
   save().then(renderMachines);
 }
 function openForm(i = -1, machine){
@@ -206,6 +383,7 @@ function openForm(i = -1, machine){
   if (i>=0) { for (const [k,v] of Object.entries(data.projects[i])) if (f[k]) f[k].value = v; }
   else if (machine || tab!=='all') f.machine.value = machine || tab;
   dlg.showModal();
+  dlg.scrollTop=0;
 }
 function submitForm(e){
   const f = Object.fromEntries(new FormData(e.target));
@@ -217,8 +395,10 @@ function del(i){ const n = data.projects[i].name; if (!confirm(`Remove "${n}" fr
   data.projects.splice(i,1); sel.delete(n); save(); }
 
 async function run(i){
-  const p = data.projects[i], branch = document.getElementById('br'+i)?.value ?? p.branch;
+  const p = data.projects[i], branch = branchDrafts.get(p) ?? p.branch;
   if (status[p.name]==='running') return;
+  branchDrafts.delete(p);
+  p.branch=branch;
   status[p.name] = 'running'; logs[p.name] = ''; showLog(p.name); render();
   try {
     const r = await fetch('api/run', {method:'POST', body:JSON.stringify({name:p.name, branch})});
@@ -232,17 +412,37 @@ async function run(i){
 }
 const idx = n => data.projects.findIndex(p => p.name===n);
 function runSelected(){ [...sel].forEach(n => run(idx(n))); }
-function runMachine(m){ if (confirm(`Run all projects on ${m}?`)) data.projects.forEach((p,i) => p.machine===m && run(i)); }
+function runMachine(indices){
+  const m=data.projects[indices[0]].machine;
+  if(confirm(`Run ${indices.length} visible project(s) on ${m}?`)) indices.forEach(run);
+}
 
-function showLog(n){ current = n; out.textContent = logs[n] ?? 'Not run yet.'; out.scrollTop = 1e9; renderLogTabs(); }
+function showLog(n){
+  current=n;
+  if(compact.matches && !logSheet.open) logSheet.showModal();
+  out.textContent=logs[n] ?? 'Run a project to see its output here.';
+  out.scrollTop=out.scrollHeight;
+  renderLogTabs();
+}
 function renderLogTabs(){
   logtabs.innerHTML = Object.keys(logs).map(n =>
     `<button class="${current===n?'on':''}" onclick="showLog('${esc(n)}')">${esc(n)} ${pill(n)}</button>`).join('');
   logtabs.style.display = Object.keys(logs).length ? '' : 'none';
+  if(compact.matches){
+    const count=Object.values(status).filter(s=>s==='running').length;
+    logOpen.textContent=count ? `Output (${count})` : 'Output';
+    const active=logtabs.querySelector('.on');
+    if(active) logtabs.scrollLeft=active.offsetLeft-logtabs.offsetLeft;
+  }
 }
 function clearLogs(){ for (const k in logs) if (status[k]!=='running'){ delete logs[k]; delete status[k]; }
   current = null; out.textContent = 'Run a project to see its output here.'; render(); }
 
-document.addEventListener('keydown', e => { if (e.key==='/' && document.activeElement.tagName!=='INPUT'){ e.preventDefault(); q.focus(); } });
+document.querySelectorAll('dialog input:not([type=number]),textarea').forEach(field=>{
+  field.autocapitalize='none';
+  field.setAttribute('autocorrect','off');
+  field.spellcheck=false;
+});
+document.addEventListener('keydown', e => { if (e.key==='/' && !document.querySelector('dialog[open]') && !document.activeElement.matches('input,textarea')){ e.preventDefault(); q.focus(); } });
 load();
 </script></body></html>
